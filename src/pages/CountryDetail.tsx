@@ -1,0 +1,41 @@
+import { useParams, Navigate, Link } from "react-router-dom";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import Breadcrumb from "@/components/Breadcrumb";
+import MagicianCard from "@/components/MagicianCard";
+import { countries, magicians } from "@/data/spellbound";
+
+const CountryDetail = () => {
+  const { slug } = useParams();
+  const c = countries.find((x) => x.slug === slug);
+  if (!c) return <Navigate to="/countries" replace />;
+  const list = magicians.filter((m) => m.countrySlug === c.slug);
+  const intro = c.intro || `Browse professional magicians based in ${c.name}, available for weddings, corporate events, and private functions.`;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Countries", to: "/countries" }, { label: c.name }]} />
+        <div className="mb-10 max-w-3xl">
+          <div className="text-5xl mb-4">{c.flag}</div>
+          <h1 className="text-4xl md:text-5xl tracking-tight mb-4">Magicians in {c.name}</h1>
+          <p className="text-muted-foreground text-lg leading-relaxed">{intro}</p>
+        </div>
+        {list.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {list.map((m) => <MagicianCard key={m.slug} m={m} />)}
+          </div>
+        ) : (
+          <div className="text-center py-20 rounded-[2rem] bg-card border border-border">
+            <p className="text-muted-foreground mb-4">No performers listed for {c.name} yet.</p>
+            <Link to="/magicians" className="px-6 py-3 rounded-full bg-primary text-primary-foreground font-medium">Browse All Magicians</Link>
+          </div>
+        )}
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default CountryDetail;
